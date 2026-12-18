@@ -609,8 +609,8 @@ export const CakeConfigurator = ({ onClose, initialConfig }) => {
         <aside className="lg:col-span-5 flex flex-col flex-1 min-h-0 max-lg:landscape:w-1/2 bg-white rounded-3xl shadow-xl shadow-dark/5 border border-dark/5 overflow-hidden">
           <Stepper steps={CONFIG_STEPS} currentStep={currentStep} onSelect={setCurrentStep} />
 
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 lg:px-6 lg:py-5">
-            <div key={currentStep} className="animate-fadeIn space-y-5">
+          <div key={currentStep} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 lg:px-6 lg:py-5">
+            <div className="animate-fadeIn space-y-5">
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-dark/40 font-medium">
                   Step {currentIndex + 1} of {CONFIG_STEPS.length}
