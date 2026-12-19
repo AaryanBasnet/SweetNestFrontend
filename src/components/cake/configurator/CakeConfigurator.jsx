@@ -309,8 +309,31 @@ export const CakeConfigurator = ({ onClose, initialConfig }) => {
   const [showDetails, setShowDetails] = useState(false);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const canvasRef = useRef(null);
+  const dialogRef = useRef(null);
   const captureRef = useRef(null);
   const addToCart = useCartStore((state) => state.addToCart);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    const getFocusable = () => [...dialog.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length);
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose?.();
+      } else if (event.key === "Tab") {
+        const items = getFocusable();
+        if (!items.length) { event.preventDefault(); dialog.focus(); return; }
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+      }
+    };
+    const frame = requestAnimationFrame(() => getFocusable()[0]?.focus());
+    document.addEventListener("keydown", onKeyDown);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", onKeyDown); };
+  }, [onClose]);
 
   const priceLines = buildPriceLines(config);
   const totalPrice = priceLines.reduce((sum, l) => sum + l.amount, 0);
@@ -447,11 +470,12 @@ export const CakeConfigurator = ({ onClose, initialConfig }) => {
     }`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#F7EFE6] flex flex-col overflow-hidden">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="cake-configurator-title" tabIndex={-1} className="fixed inset-0 z-50 bg-[#F7EFE6] flex flex-col overflow-hidden">
       {/* HEADER */}
       <header className="h-14 lg:h-[72px] px-4 lg:px-6 flex items-center justify-between bg-white/80 backdrop-blur border-b border-dark/10 flex-shrink-0">
         <button
           type="button"
+          aria-label="Back to custom cake page"
           onClick={onClose}
           className="flex items-center gap-2 text-dark/60 hover:text-dark transition-colors group"
         >
@@ -460,7 +484,7 @@ export const CakeConfigurator = ({ onClose, initialConfig }) => {
         </button>
 
         <div className="absolute left-1/2 -translate-x-1/2 text-center">
-          <h1 className="font-heading text-lg lg:text-xl font-medium text-dark leading-tight">
+          <h1 id="cake-configurator-title" className="font-heading text-lg lg:text-xl font-medium text-dark leading-tight">
             Design Your Cake
           </h1>
           <p className="hidden sm:block text-[11px] text-dark/50 -mt-0.5">
@@ -475,6 +499,7 @@ export const CakeConfigurator = ({ onClose, initialConfig }) => {
           </div>
           <button
             type="button"
+            aria-label={isAddingToCart ? "Adding custom cake to cart" : `Add custom cake to cart, ${formatNPR(totalPrice)}`}
             onClick={handleAddToCart}
             disabled={isAddingToCart}
             className="bg-accent text-white px-4 lg:px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-accent/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md shadow-accent/20"
