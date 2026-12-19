@@ -44,6 +44,7 @@ for (const phone of PHONES) {
     // the step buttons work from where they are
     await next.click();
     await expect(page.locator('aside h2')).toContainText(/flavor|filling|sponge/i);
+    await expect(page.locator('aside h2')).toBeInViewport({ ratio: 1 });
     await context.close();
   });
 }

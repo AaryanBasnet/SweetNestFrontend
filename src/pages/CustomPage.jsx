@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Sparkles, ArrowRight, Check } from "lucide-react";
 
@@ -13,6 +13,15 @@ const CakeConfigurator = lazy(loadConfigurator);
  */
 export default function CustomPage() {
   const [showConfigurator, setShowConfigurator] = useState(false);
+  const openerRef = useRef({});
+  const activeOpenerRef = useRef(null);
+
+  useEffect(() => {
+    if (!showConfigurator && activeOpenerRef.current) {
+      openerRef.current?.[activeOpenerRef.current]?.focus();
+      activeOpenerRef.current = null;
+    }
+  }, [showConfigurator]);
 
   // If configurator is open, show it full screen
   if (showConfigurator) {
@@ -89,7 +98,8 @@ export default function CustomPage() {
           {/* CTA Button */}
           <div className="text-center">
             <button
-              onClick={() => setShowConfigurator(true)}
+              ref={(element) => { openerRef.current.primary = element; }}
+              onClick={() => { activeOpenerRef.current = "primary"; setShowConfigurator(true); }}
               onPointerEnter={loadConfigurator}
               onFocus={loadConfigurator}
               onTouchStart={loadConfigurator}
@@ -182,7 +192,8 @@ export default function CustomPage() {
 
           <div className="text-center mt-12">
             <button
-              onClick={() => setShowConfigurator(true)}
+              ref={(element) => { openerRef.current.secondary = element; }}
+              onClick={() => { activeOpenerRef.current = "secondary"; setShowConfigurator(true); }}
               className="inline-flex items-center gap-2 border-2 border-accent text-accent px-6 py-3 rounded-lg font-medium hover:bg-accent/5 transition-colors"
             >
               Try It Now
@@ -273,7 +284,8 @@ export default function CustomPage() {
             Join hundreds of satisfied customers who designed their dream cakes with us
           </p>
           <button
-            onClick={() => setShowConfigurator(true)}
+            ref={(element) => { openerRef.current.final = element; }}
+            onClick={() => { activeOpenerRef.current = "final"; setShowConfigurator(true); }}
             className="inline-flex items-center gap-3 bg-accent text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-accent/90 transition-all shadow-lg hover:shadow-xl"
           >
             Start Your Design
